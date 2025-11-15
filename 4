@@ -1,0 +1,95 @@
+import random
+
+# Розміри лабіринту
+WIDTH, HEIGHT = 25, 25
+
+# Символи для представлення карти
+WALL = '#'
+PATH = ' '
+START = 'S'
+END = 'E'
+PLAYER = 'P'
+
+def generate_maze(width, height):
+    # Ініціалізуємо порожній лабіринт
+    maze = [[WALL for _ in range(width)] for _ in range(height)]
+    
+    # Проста генерація: створимо "прогулянку" від входу до виходу
+    # Спочатку визначимо вход і вихід
+    start = (0, 0)  # Вхід у верхньому лівому куті
+    end = (height - 1, width - 1)  # Вихід у нижньому правому куті
+    
+    # Відкриємо шлях від start до end
+    for i in range(start[0], end[0] + 1):
+        maze[i][start[1]] = PATH
+    for j in range(start[1], end[1] + 1):
+        maze[end[0]][j] = PATH
+    
+    # Заповнимо решту лабіринту випадковими стінами та шляхами
+    for i in range(height):
+        for j in range(width):
+            if (i, j) == start:
+                maze[i][j] = START
+            elif (i, j) == end:
+                maze[i][j] = END
+            elif maze[i][j] != PATH:
+                maze[i][j] = PATH if random.random() > 0.3 else WALL
+    
+    return maze, start, end
+
+def display_maze(maze, player_pos):
+    for i, row in enumerate(maze):
+        line = ''
+        for j, cell in enumerate(row):
+            if (i, j) == player_pos:
+                line += PLAYER
+            else:
+                line += cell
+        print(line)
+    print()
+
+def get_move():
+    move = input("Введіть рух (W=вверх, S=вниз, A=вліво, D=вправо): ").upper()
+    if move in ['W', 'A', 'S', 'D']:
+        return move
+    else:
+        print("Некоректний ввід. Спробуйте ще раз.")
+        return get_move()
+
+def move_player(position, move, maze):
+    i, j = position
+    if move == 'W':
+        new_pos = (i - 1, j)
+    elif move == 'S':
+        new_pos = (i + 1, j)
+    elif move == 'A':
+        new_pos = (i, j - 1)
+    elif move == 'D':
+        new_pos = (i, j + 1)
+    else:
+        new_pos = position
+
+    # Перевіряємо коректність руху
+    if (0 <= new_pos[0] < HEIGHT and 0 <= new_pos[1] < WIDTH):
+        if maze[new_pos[0]][new_pos[1]] != WALL:
+            return new_pos
+    return position
+
+def main():
+    maze, start, end = generate_maze(WIDTH, HEIGHT)
+    player_pos = start
+
+    while True:
+        display_maze(maze, player_pos)
+        if player_pos == end:
+            print("Ви дійшли до виходу! Вітаємо!")
+            break
+        move = get_move()
+        new_pos = move_player(player_pos, move, maze)
+        if new_pos == player_pos:
+            print("Неможливо пройти цю клітинку. Спробуйте інший рух.")
+        else:
+            player_pos = new_pos
+
+if __name__ == "__main__":
+    main()
